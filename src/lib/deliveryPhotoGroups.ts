@@ -10,18 +10,19 @@ export type DeliveryPhotoGroup = {
 
 export const groupDeliveryPhotos = (photos: PalletPhoto[]): DeliveryPhotoGroup[] => {
   const groups = new Map<string, DeliveryPhotoGroup>();
-  const legacyPhotosByPallet = new Map<number, PalletPhoto[]>();
+  const legacyPhotosByPalletAndClient = new Map<string, PalletPhoto[]>();
 
   photos.forEach((photo) => {
+    const palletAndClient = `${photo.pallet_id}:${photo.client_id ?? ''}`;
     if (photo.type !== 'delivery_photo') {
-      const legacyPhotos = legacyPhotosByPallet.get(photo.pallet_id) || [];
+      const legacyPhotos = legacyPhotosByPalletAndClient.get(palletAndClient) || [];
       legacyPhotos.push(photo);
-      legacyPhotosByPallet.set(photo.pallet_id, legacyPhotos);
+      legacyPhotosByPalletAndClient.set(palletAndClient, legacyPhotos);
       return;
     }
 
     const deliveryStartedAt = photo.delivery_started_at || photo.created_at;
-    const id = `${photo.pallet_id}:${deliveryStartedAt}`;
+    const id = `${palletAndClient}:${deliveryStartedAt}`;
     const group = groups.get(id);
 
     if (group) {
@@ -38,7 +39,7 @@ export const groupDeliveryPhotos = (photos: PalletPhoto[]): DeliveryPhotoGroup[]
     });
   });
 
-  legacyPhotosByPallet.forEach((palletPhotos, palletId) => {
+  legacyPhotosByPalletAndClient.forEach((palletPhotos, palletAndClient) => {
     const orderedPhotos = [...palletPhotos].sort(
       (left, right) => new Date(left.created_at).getTime() - new Date(right.created_at).getTime(),
     );
@@ -52,8 +53,8 @@ export const groupDeliveryPhotos = (photos: PalletPhoto[]): DeliveryPhotoGroup[]
 
       if (!activeGroup || photoTime - groupStartTime >= 24 * 60 * 60 * 1000) {
         activeGroup = {
-          id: `legacy:${palletId}:${photo.created_at}`,
-          palletId,
+          id: `legacy:${palletAndClient}:${photo.created_at}`,
+          palletId: photo.pallet_id,
           deliveryStartedAt: photo.created_at,
           photos: [],
           cover: photo,

@@ -41,7 +41,7 @@ function SecureGalleryImage({
     let objectUrl = '';
 
     if (photo.url) {
-      void apiService.gallery.image(photo.url)
+      void apiService.gallery.image(photo.id)
         .then((blob) => {
           objectUrl = URL.createObjectURL(blob);
           setSource(objectUrl);

@@ -29,7 +29,7 @@ function SecurePhoto({
   useEffect(() => {
     let objectUrl = '';
     if (photo.url) {
-      void apiService.gallery.image(photo.url).then((blob) => {
+      void apiService.gallery.image(photo.id).then((blob) => {
         objectUrl = URL.createObjectURL(blob);
         setSource(objectUrl);
       }).catch(() => setSource(''));

@@ -1412,7 +1412,7 @@ export const apiService = {
 
       return (await listAll<ApiRecord>('/gallery', normalizedParams)).map(normalizePalletPhoto);
     },
-    image: (url: string) => requestBlob(url),
+    image: (photoId: number) => requestBlob(`/pallet-photos/${photoId}/file`),
   },
 
   calendarNotes: {

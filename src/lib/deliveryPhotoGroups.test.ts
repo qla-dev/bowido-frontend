@@ -41,4 +41,14 @@ describe('groupDeliveryPhotos', () => {
     expect(groups).toHaveLength(2);
     expect(groups.map((group) => group.photos.map(({ id }) => id))).toEqual([[2], [1]]);
   });
+
+  it.each(['delivery_photo', 'scan'] as const)('keeps %s photos for different clients apart', (type) => {
+    const startedAt = '2026-08-13T08:00:00.000Z';
+    const groups = groupDeliveryPhotos([
+      { ...photo(1, startedAt), type, client_id: 10 },
+      { ...photo(2, startedAt), type, client_id: 20 },
+    ]);
+
+    expect(groups.map((group) => group.photos.map(({ id }) => id))).toEqual([[1], [2]]);
+  });
 });
